@@ -1,11 +1,408 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <title>マイホームページ</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>root@portfolio — Network Engineer Portfolio</title>
+<meta name="description" content="ネットワークインフラを設計・運用するエンジニアのポートフォリオ">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0e12;
+    --surface:#10151b;
+    --surface-2:#161d25;
+    --border:#232b34;
+    --text:#dfe6ec;
+    --muted:#7c8a99;
+    --accent:#4fd1c5;
+    --accent-2:#f0a868;
+    --mono: 'JetBrains Mono', 'SFMono-Regular', monospace;
+    --sans: 'Inter', -apple-system, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+  ::selection{ background:var(--accent); color:var(--bg); }
+  a{ color:inherit; text-decoration:none; }
+  :focus-visible{ outline:2px solid var(--accent); outline-offset:3px; }
+
+  /* ---------- layout helpers ---------- */
+  .wrap{ max-width:1080px; margin:0 auto; padding:0 24px; }
+  section{ padding:96px 0; border-bottom:1px solid var(--border); }
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:13px;
+    color:var(--accent);
+    letter-spacing:0.02em;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:16px;
+  }
+  .eyebrow::before{ content:"$"; color:var(--muted); }
+  h2{
+    font-family:var(--mono);
+    font-size:clamp(22px,3vw,32px);
+    font-weight:600;
+    margin-bottom:40px;
+    letter-spacing:-0.01em;
+  }
+
+  /* ---------- nav ---------- */
+  header{
+    position:sticky; top:0; z-index:50;
+    background:rgba(10,14,18,0.85);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--border);
+  }
+  nav.wrap{
+    display:flex; align-items:center; justify-content:space-between;
+    height:56px;
+  }
+  .logo{
+    font-family:var(--mono); font-size:14px; color:var(--text);
+  }
+  .logo span{ color:var(--accent); }
+  .navlinks{ display:flex; gap:28px; font-family:var(--mono); font-size:13px; color:var(--muted); }
+  .navlinks a:hover{ color:var(--accent); }
+  @media (max-width:640px){ .navlinks{ display:none; } }
+
+  /* ---------- hero ---------- */
+  .hero{
+    padding:72px 0 96px;
+    display:grid;
+    grid-template-columns:1.1fr 0.9fr;
+    gap:48px;
+    align-items:center;
+    border-bottom:1px solid var(--border);
+  }
+  @media (max-width:860px){ .hero{ grid-template-columns:1fr; padding-top:48px; } }
+
+  .terminal-line{
+    font-family:var(--mono);
+    font-size:14px;
+    color:var(--muted);
+    margin-bottom:6px;
+  }
+  .terminal-line .path{ color:var(--accent-2); }
+  .hero h1{
+    font-family:var(--mono);
+    font-size:clamp(32px,5vw,52px);
+    line-height:1.15;
+    font-weight:700;
+    margin:14px 0 20px;
+    letter-spacing:-0.02em;
+  }
+  .hero h1 .role{ color:var(--accent); }
+  .hero p{
+    color:var(--muted);
+    font-size:16px;
+    max-width:46ch;
+    margin-bottom:32px;
+  }
+  .cursor{
+    display:inline-block; width:9px; height:1.1em;
+    background:var(--accent); margin-left:2px; vertical-align:middle;
+    animation:blink 1s steps(1) infinite;
+  }
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  .cta-row{ display:flex; gap:12px; flex-wrap:wrap; }
+  .btn{
+    font-family:var(--mono); font-size:13px;
+    padding:11px 18px; border-radius:4px;
+    border:1px solid var(--border);
+    transition:border-color .15s, color .15s, background .15s;
+    display:inline-flex; align-items:center; gap:8px;
+  }
+  .btn-primary{ background:var(--accent); color:var(--bg); border-color:var(--accent); font-weight:600; }
+  .btn-primary:hover{ background:#3fc0b4; }
+  .btn-ghost{ color:var(--text); }
+  .btn-ghost:hover{ border-color:var(--accent); color:var(--accent); }
+
+  /* ---------- topology diagram (signature element) ---------- */
+  .topo-wrap{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:16px;
+    position:relative;
+  }
+  .topo-wrap .caption{
+    font-family:var(--mono); font-size:11px; color:var(--muted);
+    display:flex; justify-content:space-between; margin-bottom:8px;
+  }
+  .topo-wrap .caption .dot{ color:var(--accent-2); }
+  svg#topo{ width:100%; height:auto; display:block; }
+  .topo-node{ fill:var(--surface-2); stroke:var(--border); stroke-width:1.5; }
+  .topo-node.active{ stroke:var(--accent); }
+  .topo-label{ font-family:var(--mono); font-size:9.5px; fill:var(--muted); }
+  .topo-link{
+    stroke:var(--border); stroke-width:1.5; fill:none;
+    stroke-dasharray:4 3;
+  }
+  .topo-pulse{
+    stroke:var(--accent); stroke-width:2; fill:none;
+    stroke-dasharray:6 500;
+    animation:dash 3.5s linear infinite;
+  }
+  .topo-pulse.p2{ animation-delay:.8s; stroke:var(--accent-2); }
+  .topo-pulse.p3{ animation-delay:1.6s; }
+  @keyframes dash{ to{ stroke-dashoffset:-506; } }
+  @media (prefers-reduced-motion:reduce){
+    .topo-pulse{ animation:none; }
+    .cursor{ animation:none; }
+  }
+
+  /* ---------- about ---------- */
+  .about-grid{ display:grid; grid-template-columns:1fr 1fr; gap:48px; }
+  @media (max-width:720px){ .about-grid{ grid-template-columns:1fr; } }
+  .about-grid p{ color:var(--muted); margin-bottom:16px; }
+  .stat-list{ display:flex; flex-direction:column; gap:0; border-top:1px solid var(--border); }
+  .stat-row{
+    display:flex; justify-content:space-between;
+    padding:14px 0; border-bottom:1px solid var(--border);
+    font-family:var(--mono); font-size:14px;
+  }
+  .stat-row .k{ color:var(--muted); }
+  .stat-row .v{ color:var(--text); font-weight:600; }
+
+  /* ---------- skills ---------- */
+  .skill-groups{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:20px; }
+  .skill-card{
+    background:var(--surface); border:1px solid var(--border); border-radius:8px;
+    padding:20px;
+  }
+  .skill-card .cat{
+    font-family:var(--mono); font-size:12px; color:var(--accent-2);
+    margin-bottom:12px;
+  }
+  .skill-tags{ display:flex; flex-wrap:wrap; gap:6px; }
+  .tag{
+    font-family:var(--mono); font-size:11.5px; color:var(--text);
+    background:var(--surface-2); border:1px solid var(--border);
+    padding:4px 8px; border-radius:4px;
+  }
+
+  /* ---------- projects ---------- */
+  .proj-subhead{
+    font-family:var(--mono); font-size:12px; color:var(--muted);
+    margin:36px 0 16px; text-transform:uppercase; letter-spacing:.05em;
+  }
+  .proj-subhead:first-of-type{ margin-top:0; }
+  .proj-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:20px; }
+  .proj-card{
+    background:var(--surface); border:1px solid var(--border); border-radius:8px;
+    padding:22px; display:flex; flex-direction:column; gap:10px;
+    transition:border-color .15s, transform .15s;
+  }
+  .proj-card:hover{ border-color:var(--accent); transform:translateY(-2px); }
+  .proj-card h3{ font-family:var(--mono); font-size:15px; font-weight:600; }
+  .proj-card p{ color:var(--muted); font-size:13.5px; flex:1; }
+  .proj-status{
+    font-family:var(--mono); font-size:10.5px; color:var(--accent);
+    align-self:flex-start; border:1px solid var(--border); padding:2px 8px; border-radius:100px;
+  }
+  .proj-card.placeholder{ border-style:dashed; color:var(--muted); }
+  .proj-card.placeholder h3{ color:var(--muted); }
+
+  /* ---------- contact ---------- */
+  #contact{ border-bottom:none; }
+  .contact-box{
+    background:var(--surface); border:1px solid var(--border); border-radius:8px;
+    padding:40px; text-align:center;
+  }
+  .contact-box p{ color:var(--muted); margin-bottom:24px; }
+  footer{ text-align:center; padding:32px 0; font-family:var(--mono); font-size:12px; color:var(--muted); }
+</style>
 </head>
 <body>
-    <h1>こんにちは！</h1>
-    <p>GitとGitHub Pagesを使って、ホームページの作成練習を始めました！</p>
+
+<header>
+  <nav class="wrap">
+    <div class="logo">root@<span>portfolio</span>:~$</div>
+    <div class="navlinks">
+      <a href="#about">about</a>
+      <a href="#skills">skills</a>
+      <a href="#projects">projects</a>
+      <a href="#contact">contact</a>
+    </div>
+  </nav>
+</header>
+
+<section class="hero wrap" style="border-bottom:none; padding-bottom:0;">
+  <div>
+    <div class="terminal-line">visitor@web:<span class="path">~/portfolio</span>$ whoami</div>
+    <h1>YOUR NAME<br><span class="role">// Network Engineer</span></h1>
+    <p>教育機関のネットワークインフラを設計・構築・運用しています。ファイアウォール、無線LAN、VPN、監視基盤まで、キャンパスをつなぐ裏側を担当。</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="#projects">$ cat projects/</a>
+      <a class="btn btn-ghost" href="#contact">$ mail --to me</a>
+    </div>
+  </div>
+
+  <div class="topo-wrap">
+    <div class="caption"><span>topology.svg</span><span class="dot">● live</span></div>
+    <svg id="topo" viewBox="0 0 360 260" xmlns="http://www.w3.org/2000/svg">
+      <!-- links -->
+      <path class="topo-link" d="M180,40 L80,110" />
+      <path class="topo-link" d="M180,40 L280,110" />
+      <path class="topo-link" d="M80,110 L40,190" />
+      <path class="topo-link" d="M80,110 L120,190" />
+      <path class="topo-link" d="M280,110 L240,190" />
+      <path class="topo-link" d="M280,110 L320,190" />
+      <!-- pulses -->
+      <path class="topo-pulse p1" d="M180,40 L80,110 L40,190" />
+      <path class="topo-pulse p2" d="M180,40 L280,110 L320,190" />
+      <path class="topo-pulse p3" d="M180,40 L80,110 L120,190" />
+      <!-- nodes -->
+      <rect class="topo-node active" x="155" y="20" width="50" height="24" rx="4"/>
+      <text class="topo-label" x="180" y="36" text-anchor="middle">FW</text>
+
+      <circle class="topo-node" cx="80" cy="110" r="16"/>
+      <text class="topo-label" x="80" y="114" text-anchor="middle">SW-A</text>
+      <circle class="topo-node" cx="280" cy="110" r="16"/>
+      <text class="topo-label" x="280" y="114" text-anchor="middle">SW-B</text>
+
+      <circle class="topo-node" cx="40" cy="190" r="12"/>
+      <text class="topo-label" x="40" y="212" text-anchor="middle">AP</text>
+      <circle class="topo-node" cx="120" cy="190" r="12"/>
+      <text class="topo-label" x="120" y="212" text-anchor="middle">AP</text>
+      <circle class="topo-node" cx="240" cy="190" r="12"/>
+      <text class="topo-label" x="240" y="212" text-anchor="middle">AP</text>
+      <circle class="topo-node" cx="320" cy="190" r="12"/>
+      <text class="topo-label" x="320" y="212" text-anchor="middle">AP</text>
+    </svg>
+  </div>
+</section>
+
+<section id="about">
+  <div class="wrap about-grid">
+    <div>
+      <div class="eyebrow">cat about.md</div>
+      <h2>About</h2>
+      <p>教育機関のネットワーク管理者として、複数キャンパスにまたがるインフラの設計・運用を担当しています。少人数体制での運用が前提のため、属人化しにくく、ドキュメント化された構成を意識して設計するのが得意です。</p>
+      <p>ここに経歴・強み・興味のある領域などを2〜3段落で書き加えてください。</p>
+    </div>
+    <div>
+      <div class="stat-list">
+        <div class="stat-row"><span class="k">role</span><span class="v">Network / Infra Engineer</span></div>
+        <div class="stat-row"><span class="k">focus</span><span class="v">Campus Network, Security, Monitoring</span></div>
+        <div class="stat-row"><span class="k">based_in</span><span class="v">Japan</span></div>
+        <div class="stat-row"><span class="k">status</span><span class="v">Open to talk</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="skills">
+  <div class="wrap">
+    <div class="eyebrow">ls skills/</div>
+    <h2>Skills</h2>
+    <div class="skill-groups">
+      <div class="skill-card">
+        <div class="cat">Firewall / Security</div>
+        <div class="skill-tags">
+          <span class="tag">FortiGate</span>
+          <span class="tag">Meraki MX</span>
+          <span class="tag">IPsec VPN</span>
+          <span class="tag">SSL-VPN</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="cat">Wireless / LAN</div>
+        <div class="skill-tags">
+          <span class="tag">Cisco Catalyst 9800</span>
+          <span class="tag">Meraki AP</span>
+          <span class="tag">eduroam</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="cat">Monitoring</div>
+        <div class="skill-tags">
+          <span class="tag">Zabbix</span>
+          <span class="tag">Multi-site NMS</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="cat">Other</div>
+        <div class="skill-tags">
+          <span class="tag">ここに追加</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="wrap">
+    <div class="eyebrow">cat projects/*.md</div>
+    <h2>Projects</h2>
+
+    <div class="proj-subhead">Infrastructure Work</div>
+    <div class="proj-grid">
+      <div class="proj-card">
+        <span class="proj-status">運用中</span>
+        <h3>複数キャンパス統合監視基盤</h3>
+        <p>Zabbixを用いて複数拠点のネットワーク機器を一元監視。障害の早期検知と対応工数の削減を実現。</p>
+      </div>
+      <div class="proj-card">
+        <span class="proj-status">構築</span>
+        <h3>eduroam 導入</h3>
+        <p>大学キャンパスへのeduroamフェデレーション導入を計画・構築。</p>
+      </div>
+      <div class="proj-card">
+        <span class="proj-status">構築</span>
+        <h3>拠点間 IPsec VPN</h3>
+        <p>FortiGateとAWS間でIKEv2ベースのルートベースVPNを構築し、拠点間通信を冗長化。</p>
+      </div>
+    </div>
+
+    <div class="proj-subhead">Personal Projects</div>
+    <div class="proj-grid">
+      <div class="proj-card placeholder">
+        <span class="proj-status">追加してください</span>
+        <h3>プロジェクト名</h3>
+        <p>ここに個人的な制作物やプロジェクトの説明を追加してください。</p>
+      </div>
+      <div class="proj-card placeholder">
+        <span class="proj-status">追加してください</span>
+        <h3>プロジェクト名</h3>
+        <p>ここに個人的な制作物やプロジェクトの説明を追加してください。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap">
+    <div class="eyebrow">./contact.sh</div>
+    <h2>Contact</h2>
+    <div class="contact-box">
+      <p>お仕事のご相談やご連絡はこちらまで。</p>
+      <div class="cta-row" style="justify-content:center;">
+        <a class="btn btn-primary" href="mailto:you@example.com">$ mail you@example.com</a>
+        <a class="btn btn-ghost" href="https://github.com/yourname" target="_blank" rel="noopener">$ open github.com/yourname</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  built with vim (probably not) — © <span id="year"></span>
+</footer>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+
 </body>
 </html>
